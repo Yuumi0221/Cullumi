@@ -123,11 +123,20 @@ function renderProfiles() {
   if (state.project) $("#profileSelect").value = state.project.profile_id;
 }
 async function chooseProject() {
-  const r = await json("/api/choose-folder", {});
-  if (!r.path) return;
-  const p = await json("/api/project/open", { root: r.path });
-  await showProject(p);
-  await startScan();
+  const button = $("#chooseBtn");
+  if (button.disabled) return;
+  button.disabled = true;
+  try {
+    const r = await json("/api/choose-folder", {});
+    if (!r.path) return;
+    const p = await json("/api/project/open", { root: r.path });
+    await showProject(p);
+    await startScan();
+  } catch (error) {
+    toast(error.message);
+  } finally {
+    button.disabled = false;
+  }
 }
 async function openProject(pid) {
   try {
